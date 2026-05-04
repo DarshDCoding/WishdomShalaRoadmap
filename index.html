@@ -1,0 +1,875 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Flutter × Supabase — 15-Day Roadmap</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Syne:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0d0f12;
+    --surface: #13161b;
+    --surface2: #1a1e25;
+    --surface3: #222730;
+    --border: rgba(255,255,255,0.07);
+    --border2: rgba(255,255,255,0.12);
+    --text: #e8eaf0;
+    --text2: #8891a4;
+    --text3: #50586a;
+    --accent: #5cefaa;
+    --accent-dim: rgba(92,239,170,0.12);
+    --accent-dim2: rgba(92,239,170,0.06);
+    --blue: #5b9cf6;
+    --blue-dim: rgba(91,156,246,0.12);
+    --amber: #f6a94a;
+    --amber-dim: rgba(246,169,74,0.12);
+    --red: #f05c7a;
+    --red-dim: rgba(240,92,122,0.12);
+    --purple: #b87cfd;
+    --purple-dim: rgba(184,124,253,0.12);
+    --font-head: 'Syne', sans-serif;
+    --font-mono: 'IBM Plex Mono', monospace;
+    --r: 8px;
+    --r-lg: 14px;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: var(--font-mono);
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    line-height: 1.6;
+  }
+
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--surface3); border-radius: 2px; }
+
+  /* ── Layout ── */
+  .page { max-width: 860px; margin: 0 auto; padding: 3rem 1.5rem 6rem; }
+
+  /* ── Header ── */
+  .header { margin-bottom: 3rem; }
+  .header-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; flex-wrap: wrap; margin-bottom: 1.5rem; }
+  .title-block {}
+  .eyebrow { font-size: 11px; font-weight: 500; letter-spacing: 0.14em; text-transform: uppercase; color: var(--accent); margin-bottom: 0.5rem; }
+  h1 {
+    font-family: var(--font-head);
+    font-size: clamp(28px, 5vw, 42px);
+    font-weight: 800;
+    line-height: 1.1;
+    color: var(--text);
+    letter-spacing: -0.02em;
+  }
+  h1 span { color: var(--accent); }
+  .subtitle { font-size: 13px; color: var(--text2); margin-top: 0.5rem; }
+
+  .meta-pills { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .pill {
+    font-size: 11px;
+    font-weight: 500;
+    padding: 5px 10px;
+    border-radius: 999px;
+    border: 0.5px solid;
+    white-space: nowrap;
+  }
+  .pill-green { background: var(--accent-dim); border-color: rgba(92,239,170,0.25); color: var(--accent); }
+  .pill-blue  { background: var(--blue-dim); border-color: rgba(91,156,246,0.25); color: var(--blue); }
+  .pill-amber { background: var(--amber-dim); border-color: rgba(246,169,74,0.25); color: var(--amber); }
+
+  /* ── Stats Row ── */
+  .stats-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 2rem; }
+  .stat-card {
+    background: var(--surface);
+    border: 0.5px solid var(--border);
+    border-radius: var(--r-lg);
+    padding: 1rem 1.1rem;
+    text-align: center;
+    transition: border-color 0.2s;
+  }
+  .stat-card:hover { border-color: var(--border2); }
+  .stat-val { font-family: var(--font-head); font-size: 26px; font-weight: 700; color: var(--text); }
+  .stat-val.accent { color: var(--accent); }
+  .stat-lbl { font-size: 11px; color: var(--text3); margin-top: 3px; letter-spacing: 0.06em; text-transform: uppercase; }
+
+  /* ── Progress Bar ── */
+  .progress-block { margin-bottom: 2.5rem; }
+  .progress-header { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px; }
+  .progress-header .p-label { font-size: 12px; color: var(--text2); }
+  .progress-header .p-pct { font-family: var(--font-head); font-size: 22px; font-weight: 700; color: var(--accent); }
+  .prog-track {
+    height: 6px;
+    background: var(--surface2);
+    border-radius: 999px;
+    overflow: hidden;
+    border: 0.5px solid var(--border);
+  }
+  .prog-fill {
+    height: 100%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #3ad98e, #5cefaa);
+    transition: width 0.5s cubic-bezier(0.4,0,0.2,1);
+    position: relative;
+  }
+  .prog-fill::after {
+    content: '';
+    position: absolute;
+    right: 0; top: 0; bottom: 0;
+    width: 20px;
+    background: rgba(255,255,255,0.3);
+    border-radius: 999px;
+    filter: blur(4px);
+  }
+
+  /* ── Phase separator ── */
+  .phase-sep {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 2rem 0 0.8rem;
+  }
+  .phase-sep-line { flex: 1; height: 0.5px; background: var(--border); }
+  .phase-sep-label {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    padding: 4px 10px;
+    border-radius: 999px;
+    border: 0.5px solid;
+    white-space: nowrap;
+  }
+  .ps-setup  { color: var(--purple); border-color: rgba(184,124,253,0.3); background: var(--purple-dim); }
+  .ps-core   { color: var(--blue);   border-color: rgba(91,156,246,0.3);  background: var(--blue-dim); }
+  .ps-feat   { color: var(--amber);  border-color: rgba(246,169,74,0.3);  background: var(--amber-dim); }
+  .ps-polish { color: var(--red);    border-color: rgba(240,92,122,0.3);  background: var(--red-dim); }
+
+  /* ── Day Card ── */
+  .day-card {
+    background: var(--surface);
+    border: 0.5px solid var(--border);
+    border-radius: var(--r-lg);
+    margin-bottom: 8px;
+    overflow: hidden;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  .day-card:hover { border-color: var(--border2); }
+  .day-card.expanded { border-color: var(--border2); }
+
+  .day-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 18px;
+    cursor: pointer;
+    user-select: none;
+    transition: background 0.15s;
+  }
+  .day-header:hover { background: var(--surface2); }
+
+  .day-num-wrap { position: relative; flex-shrink: 0; }
+  .day-num {
+    width: 32px; height: 32px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px; font-weight: 600;
+    font-family: var(--font-head);
+    transition: all 0.2s;
+    border: 1.5px solid;
+  }
+  .dn-done    { background: rgba(92,239,170,0.15); border-color: rgba(92,239,170,0.5); color: var(--accent); }
+  .dn-active  { background: rgba(91,156,246,0.15); border-color: rgba(91,156,246,0.5); color: var(--blue); }
+  .dn-locked  { background: transparent; border-color: var(--border2); color: var(--text3); }
+
+  .day-info { flex: 1; min-width: 0; }
+  .day-title-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .day-num-label { font-size: 10px; color: var(--text3); font-weight: 500; letter-spacing: 0.06em; text-transform: uppercase; }
+  .day-title-text {
+    font-family: var(--font-head);
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 400px;
+  }
+  .day-task-prog { font-size: 11px; color: var(--text3); margin-top: 2px; }
+
+  .day-right { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+  .phase-badge {
+    font-size: 10px;
+    font-weight: 600;
+    padding: 3px 8px;
+    border-radius: 999px;
+    border: 0.5px solid;
+    letter-spacing: 0.05em;
+  }
+  .pb-setup  { color: var(--purple); border-color: rgba(184,124,253,0.3); background: var(--purple-dim); }
+  .pb-core   { color: var(--blue);   border-color: rgba(91,156,246,0.3);  background: var(--blue-dim); }
+  .pb-feat   { color: var(--amber);  border-color: rgba(246,169,74,0.3);  background: var(--amber-dim); }
+  .pb-polish { color: var(--red);    border-color: rgba(240,92,122,0.3);  background: var(--red-dim); }
+
+  .chevron {
+    color: var(--text3);
+    font-size: 10px;
+    transition: transform 0.25s;
+    flex-shrink: 0;
+  }
+  .chevron.open { transform: rotate(90deg); }
+
+  /* Mini progress ring inside day */
+  .mini-ring { width: 28px; height: 28px; flex-shrink: 0; }
+  .mini-ring circle { fill: none; stroke-width: 3; }
+  .mini-ring .ring-track { stroke: var(--surface3); }
+  .mini-ring .ring-fill { stroke: var(--accent); stroke-linecap: round; transition: stroke-dashoffset 0.4s; }
+
+  /* ── Day Body ── */
+  .day-body {
+    display: none;
+    border-top: 0.5px solid var(--border);
+    padding: 0;
+    animation: slideDown 0.2s ease;
+  }
+  .day-body.open { display: block; }
+  @keyframes slideDown {
+    from { opacity: 0; transform: translateY(-6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .body-inner { padding: 16px 18px 18px; }
+
+  .goal-box {
+    background: var(--blue-dim);
+    border: 0.5px solid rgba(91,156,246,0.2);
+    border-left: 2px solid var(--blue);
+    border-radius: var(--r);
+    padding: 10px 14px;
+    margin-bottom: 16px;
+  }
+  .goal-box-label { font-size: 10px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--blue); margin-bottom: 4px; }
+  .goal-box-text { font-size: 13px; color: var(--text); line-height: 1.6; font-family: var(--font-mono); }
+
+  /* Tasks */
+  .tasks-label { font-size: 10px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text3); margin-bottom: 10px; }
+  .task-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 7px 0;
+    border-bottom: 0.5px solid var(--border);
+    cursor: pointer;
+    transition: opacity 0.15s;
+  }
+  .task-item:last-child { border-bottom: none; }
+  .task-item:hover .task-cb { border-color: var(--accent); }
+
+  .task-cb {
+    width: 18px; height: 18px;
+    border-radius: 5px;
+    border: 1.5px solid var(--surface3);
+    flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.15s;
+    margin-top: 1px;
+  }
+  .task-cb.checked {
+    background: var(--accent);
+    border-color: var(--accent);
+  }
+  .task-cb.checked::after {
+    content: '';
+    display: block;
+    width: 5px; height: 9px;
+    border: 2px solid #0d1a12;
+    border-top: none;
+    border-left: none;
+    transform: rotate(45deg) translateY(-1px);
+  }
+  .task-text {
+    font-size: 13px;
+    color: var(--text);
+    line-height: 1.55;
+    transition: color 0.15s;
+    flex: 1;
+  }
+  .task-text.done-text { color: var(--text3); text-decoration: line-through; }
+
+  /* Resources */
+  .res-section {
+    margin-top: 16px;
+    padding-top: 14px;
+    border-top: 0.5px solid var(--border);
+  }
+  .res-label { font-size: 10px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text3); margin-bottom: 8px; }
+  .res-link {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    color: var(--blue);
+    text-decoration: none;
+    padding: 6px 0;
+    border-bottom: 0.5px solid var(--border);
+    transition: color 0.15s;
+  }
+  .res-link:last-child { border-bottom: none; }
+  .res-link:hover { color: #8ab8fa; }
+  .res-link::before {
+    content: '↗';
+    font-size: 11px;
+    flex-shrink: 0;
+    opacity: 0.7;
+  }
+
+  /* ── Reset button ── */
+  .reset-bar { text-align: center; margin-top: 3rem; }
+  .reset-btn {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--text3);
+    background: none;
+    border: 0.5px solid var(--border);
+    border-radius: var(--r);
+    padding: 8px 16px;
+    cursor: pointer;
+    transition: all 0.2s;
+    letter-spacing: 0.04em;
+  }
+  .reset-btn:hover { color: var(--red); border-color: rgba(240,92,122,0.4); background: var(--red-dim); }
+
+  /* ── Celebrate banner ── */
+  .celebrate {
+    display: none;
+    text-align: center;
+    padding: 2rem;
+    background: var(--surface);
+    border: 0.5px solid rgba(92,239,170,0.3);
+    border-radius: var(--r-lg);
+    margin-top: 2rem;
+  }
+  .celebrate.show { display: block; animation: fadeIn 0.5s ease; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+  .celebrate h2 { font-family: var(--font-head); font-size: 24px; font-weight: 800; color: var(--accent); margin-bottom: 0.5rem; }
+  .celebrate p { font-size: 13px; color: var(--text2); }
+
+  @media (max-width: 600px) {
+    .stats-row { grid-template-columns: repeat(2, 1fr); }
+    .day-title-text { max-width: 180px; }
+    .phase-badge { display: none; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <!-- Header -->
+  <div class="header">
+    <div class="header-top">
+      <div class="title-block">
+        <div class="eyebrow">// 15-day learning roadmap</div>
+        <h1>Flutter <span>×</span> Supabase</h1>
+        <div class="subtitle">Tuition management app — beginner to shipped in 15 days</div>
+      </div>
+      <div class="meta-pills">
+        <span class="pill pill-green">3–4 hrs/day</span>
+        <span class="pill pill-blue">MVP-focused</span>
+        <span class="pill pill-amber">No prior experience</span>
+      </div>
+    </div>
+
+    <!-- Stats -->
+    <div class="stats-row">
+      <div class="stat-card">
+        <div class="stat-val accent" id="sc-done">0</div>
+        <div class="stat-lbl">Days done</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-val" id="sc-tasks">0</div>
+        <div class="stat-lbl">Tasks done</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-val">3–4h</div>
+        <div class="stat-lbl">Daily effort</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-val">15</div>
+        <div class="stat-lbl">Total days</div>
+      </div>
+    </div>
+
+    <!-- Progress -->
+    <div class="progress-block">
+      <div class="progress-header">
+        <span class="p-label">Overall progress — <span id="prog-days">Day 0 of 15</span></span>
+        <span class="p-pct" id="prog-pct">0%</span>
+      </div>
+      <div class="prog-track">
+        <div class="prog-fill" id="prog-fill" style="width:0%"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Days Container -->
+  <div id="days-container"></div>
+
+  <div class="celebrate" id="celebrate">
+    <h2>🎉 Roadmap Complete!</h2>
+    <p>You built a real Flutter + Supabase app in 15 days. Ship it.</p>
+  </div>
+
+  <div class="reset-bar">
+    <button class="reset-btn" onclick="resetAll()">↺ Reset all progress</button>
+  </div>
+</div>
+
+<script>
+const DAYS = [
+  {
+    phase: "Phase 1 — Setup & Foundations", phaseClass: "ps-setup", phaseTag: "pb-setup", phaseLabel: "Setup",
+    title: "Dev environment setup",
+    goal: "Flutter runs on your machine. You can create and run a Hello World app on an Android emulator.",
+    tasks: [
+      "Install Flutter SDK and Android Studio",
+      "Set up an Android emulator (Pixel 6 API 34)",
+      "Run `flutter doctor` — all checks pass",
+      "Create a new Flutter project: `flutter create tuition_app`",
+      "Run the default counter app on the emulator",
+      "Explore the project folder structure (lib/, pubspec.yaml)"
+    ],
+    resources: [
+      { label: "Flutter install guide (official)", url: "https://docs.flutter.dev/get-started/install/windows/mobile" },
+      { label: "Flutter doctor walkthrough", url: "https://docs.flutter.dev/get-started/install" }
+    ]
+  },
+  {
+    phaseTag: "pb-setup", phaseLabel: "Setup",
+    title: "Dart basics + Flutter widgets",
+    goal: "Understand Dart syntax and build a simple static UI with Flutter widgets.",
+    tasks: [
+      "Learn Dart: variables, functions, classes, null safety (1h)",
+      "Understand StatelessWidget vs StatefulWidget",
+      "Build a static student card UI (name, batch, fee status)",
+      "Use Column, Row, Container, Text, Icon widgets",
+      "Add a floating action button — no logic yet"
+    ],
+    resources: [
+      { label: "Dart language tour", url: "https://dart.dev/language" },
+      { label: "Flutter widget catalog", url: "https://docs.flutter.dev/ui/widgets" }
+    ]
+  },
+  {
+    phaseTag: "pb-setup", phaseLabel: "Setup",
+    title: "Supabase setup + auth scaffold",
+    goal: "Supabase project created, Flutter connected, login screen renders and works.",
+    tasks: [
+      "Create a free Supabase project at supabase.com",
+      "Add `supabase_flutter` to pubspec.yaml",
+      "Initialize Supabase in main.dart with URL + anon key",
+      "Build a login screen (email + password fields, login button)",
+      "Wire up `supabase.auth.signInWithPassword()` — test with a real account",
+      "Navigate to a Home screen on success"
+    ],
+    resources: [
+      { label: "Supabase Flutter quickstart", url: "https://supabase.com/docs/guides/getting-started/quickstarts/flutter" },
+      { label: "supabase_flutter on pub.dev", url: "https://pub.dev/packages/supabase_flutter" }
+    ]
+  },
+  {
+    phase: "Phase 2 — Core Features", phaseClass: "ps-core", phaseTag: "pb-core", phaseLabel: "Core",
+    title: "Database schema + navigation",
+    goal: "All tables created in Supabase. Bottom nav bar moves between 4 screens.",
+    tasks: [
+      "Design tables: students, batches, attendance, fees",
+      "Create tables in Supabase Table Editor with correct columns + types",
+      "Enable Row Level Security (RLS) — allow all for now",
+      "Build a bottom nav bar with 4 tabs (Students, Batches, Attendance, Fees)",
+      "Create empty placeholder screens for each tab"
+    ],
+    resources: [
+      { label: "Supabase table editor docs", url: "https://supabase.com/docs/guides/database/tables" },
+      { label: "Flutter NavigationBar widget", url: "https://api.flutter.dev/flutter/material/NavigationBar-class.html" }
+    ]
+  },
+  {
+    phaseTag: "pb-core", phaseLabel: "Core",
+    title: "Student registration",
+    goal: "Add a student, save to Supabase, see them in a list.",
+    tasks: [
+      "Build 'Add Student' form (name, phone, batch, monthly fee)",
+      "Insert student record via `supabase.from('students').insert()`",
+      "Fetch all students with `.select()` and display in ListView",
+      "Add a search bar to filter students by name",
+      "Show a SnackBar on success/error"
+    ],
+    resources: [
+      { label: "Supabase Flutter data fetching", url: "https://supabase.com/docs/guides/database/reading-data?queryGroups=language&language=dart" },
+      { label: "Flutter ListView.builder", url: "https://api.flutter.dev/flutter/widgets/ListView/ListView.builder.html" }
+    ]
+  },
+  {
+    phaseTag: "pb-core", phaseLabel: "Core",
+    title: "Batch management",
+    goal: "Create batches, assign students to batches, view batch-wise student list.",
+    tasks: [
+      "Build 'Add Batch' form (name, time, subject, monthly fee)",
+      "List all batches in a Card grid",
+      "Tap a batch → show students in that batch",
+      "Add batch_id foreign key to students table",
+      "Edit student to reassign batch"
+    ],
+    resources: [
+      { label: "Supabase foreign keys", url: "https://supabase.com/docs/guides/database/tables#joining-tables-with-foreign-keys" },
+      { label: "Flutter Card widget", url: "https://api.flutter.dev/flutter/material/Card-class.html" }
+    ]
+  },
+  {
+    phaseTag: "pb-core", phaseLabel: "Core",
+    title: "Attendance tracker — part 1",
+    goal: "Mark attendance for a batch for today. Data saves to Supabase.",
+    tasks: [
+      "Create attendance table (student_id, date, status: present/absent)",
+      "Build attendance screen: pick a batch → list students → toggle P/A",
+      "Use CheckboxListTile for each student",
+      "Bulk insert attendance rows with `supabase.from('attendance').upsert()`",
+      "Prevent duplicate entries for same date (upsert with conflict on student_id + date)"
+    ],
+    resources: [
+      { label: "Supabase upsert docs", url: "https://supabase.com/docs/reference/dart/upsert" },
+      { label: "Flutter CheckboxListTile", url: "https://api.flutter.dev/flutter/material/CheckboxListTile-class.html" }
+    ]
+  },
+  {
+    phaseTag: "pb-core", phaseLabel: "Core",
+    title: "Attendance tracker — part 2",
+    goal: "View attendance history. See a student's attendance percentage.",
+    tasks: [
+      "Add a date picker to view attendance for past dates",
+      "Fetch attendance by batch + date from Supabase",
+      "Compute attendance % per student (present days / total days)",
+      "Show a simple progress bar for attendance %",
+      "Add an 'Edit attendance' flow for corrections"
+    ],
+    resources: [
+      { label: "Flutter date pickers", url: "https://api.flutter.dev/flutter/material/showDatePicker.html" },
+      { label: "Supabase filters reference", url: "https://supabase.com/docs/reference/dart/filter" }
+    ]
+  },
+  {
+    phaseTag: "pb-core", phaseLabel: "Core",
+    title: "Fee tracker",
+    goal: "Record fee payments. See who has paid and who hasn't this month.",
+    tasks: [
+      "Create fees table (student_id, amount, month, paid_date, status)",
+      "Build fee collection screen: list students with 'Paid / Unpaid' badge",
+      "Tap 'Mark Paid' → insert fee record for current month",
+      "Show total collected vs total expected for the month",
+      "Filter by batch on fee screen"
+    ],
+    resources: [
+      { label: "Supabase insert reference", url: "https://supabase.com/docs/reference/dart/insert" },
+      { label: "Flutter Chip widget for badges", url: "https://api.flutter.dev/flutter/material/Chip-class.html" }
+    ]
+  },
+  {
+    phase: "Phase 3 — Extra Features", phaseClass: "ps-feat", phaseTag: "pb-feat", phaseLabel: "Features",
+    title: "PDF fee receipt generator",
+    goal: "Tap 'Generate Receipt' on a paid fee entry → PDF opens and can be shared.",
+    tasks: [
+      "Add `pdf` and `printing` packages to pubspec.yaml",
+      "Design receipt layout: tutor name, student name, month, amount, date",
+      "Generate PDF using `pw.Document()` from the `pdf` package",
+      "Preview with `Printing.layoutPdf()` or save with `path_provider`",
+      "Add a share button using `share_plus` package"
+    ],
+    resources: [
+      { label: "pdf package on pub.dev", url: "https://pub.dev/packages/pdf" },
+      { label: "printing package on pub.dev", url: "https://pub.dev/packages/printing" },
+      { label: "share_plus package", url: "https://pub.dev/packages/share_plus" }
+    ]
+  },
+  {
+    phaseTag: "pb-feat", phaseLabel: "Features",
+    title: "Fee alerts — email",
+    goal: "Students with unpaid fees for the month receive a reminder email.",
+    tasks: [
+      "Create a Supabase Edge Function (Deno) for sending email",
+      "Sign up for Resend.com free tier (100 emails/day free)",
+      "Edge function fetches unpaid fees and sends email to each student",
+      "Add a 'Send Reminders' button in the app that calls the Edge Function",
+      "Test end-to-end with a real email address"
+    ],
+    resources: [
+      { label: "Supabase Edge Functions guide", url: "https://supabase.com/docs/guides/functions" },
+      { label: "Resend + Supabase example", url: "https://resend.com/docs/send-with-supabase-edge-functions" }
+    ]
+  },
+  {
+    phaseTag: "pb-feat", phaseLabel: "Features",
+    title: "Fee alerts — WhatsApp",
+    goal: "Students receive a WhatsApp reminder message for unpaid fees.",
+    tasks: [
+      "Sign up for Twilio free trial (WhatsApp sandbox)",
+      "Add Twilio WhatsApp API call inside the Supabase Edge Function",
+      "Format a clear reminder message with student name, month, amount due",
+      "Ensure student phone number field exists in the students table",
+      "Test sandbox WhatsApp message delivery end-to-end"
+    ],
+    resources: [
+      { label: "Twilio WhatsApp sandbox setup", url: "https://www.twilio.com/docs/whatsapp/sandbox" },
+      { label: "Twilio + Supabase Edge Functions", url: "https://supabase.com/docs/guides/functions/examples/send-whatsapp-message" }
+    ]
+  },
+  {
+    phaseTag: "pb-feat", phaseLabel: "Features",
+    title: "Dashboard + student detail screen",
+    goal: "Home screen shows key stats. Student profile shows full history.",
+    tasks: [
+      "Build dashboard: total students, fee collection %, avg attendance %",
+      "Fetch aggregates from Supabase using count/sum queries",
+      "Build student detail screen (attendance history, all fee records)",
+      "Add edit/delete student with a confirmation dialog",
+      "Polish all screens: consistent spacing, loading indicators, empty states"
+    ],
+    resources: [
+      { label: "Supabase aggregate functions", url: "https://supabase.com/docs/guides/database/aggregate-functions" },
+      { label: "Flutter AlertDialog", url: "https://api.flutter.dev/flutter/material/AlertDialog-class.html" }
+    ]
+  },
+  {
+    phase: "Phase 4 — Polish & Deploy", phaseClass: "ps-polish", phaseTag: "pb-polish", phaseLabel: "Polish",
+    title: "Bug fixes + UX polish",
+    goal: "App is stable, no crashes. All core flows work end-to-end without errors.",
+    tasks: [
+      "Test all flows: add student → mark attendance → collect fee → generate receipt",
+      "Fix Supabase RLS policies (tighten to user_id = auth.uid())",
+      "Add form validation (required fields, phone format, fee amount > 0)",
+      "Add loading spinners for all async operations",
+      "Handle no-internet state gracefully with an error message"
+    ],
+    resources: [
+      { label: "Supabase RLS policies guide", url: "https://supabase.com/docs/guides/database/postgres/row-level-security" },
+      { label: "Flutter form validation", url: "https://docs.flutter.dev/cookbook/forms/validation" }
+    ]
+  },
+  {
+    phaseTag: "pb-polish", phaseLabel: "Polish",
+    title: "Build APK + final review",
+    goal: "A working APK is on your phone. Project is ready to demo.",
+    tasks: [
+      "Update app name and icon using `flutter_launcher_icons` package",
+      "Build a release APK: `flutter build apk --release`",
+      "Install APK on your physical Android phone and test",
+      "Verify Supabase anon key is not exposed — move to `.env` or use allowed origins",
+      "Write a brief README with setup instructions",
+      "Celebrate — you shipped a real app in 15 days!"
+    ],
+    resources: [
+      { label: "Flutter build APK guide", url: "https://docs.flutter.dev/deployment/android" },
+      { label: "flutter_launcher_icons package", url: "https://pub.dev/packages/flutter_launcher_icons" }
+    ]
+  }
+];
+
+const STORAGE_KEY = 'tuition_roadmap_v1';
+
+function loadState() {
+  try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); } catch(e) { return {}; }
+}
+function saveState(state) {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch(e) {}
+}
+
+let taskState = loadState();
+let openDays = new Set();
+
+function countTotals() {
+  let total = 0, done = 0;
+  DAYS.forEach((d, di) => { d.tasks.forEach((_, ti) => { total++; if (taskState[`${di}-${ti}`]) done++; }); });
+  return { total, done };
+}
+function countDaysDone() {
+  return DAYS.filter((d, di) => d.tasks.every((_, ti) => taskState[`${di}-${ti}`])).length;
+}
+
+function updateProgress() {
+  const { total, done } = countTotals();
+  const pct = total > 0 ? Math.round((done / total) * 100) : 0;
+  const daysDone = countDaysDone();
+  document.getElementById('prog-fill').style.width = pct + '%';
+  document.getElementById('prog-pct').textContent = pct + '%';
+  document.getElementById('prog-days').textContent = 'Day ' + daysDone + ' of 15';
+  document.getElementById('sc-done').textContent = daysDone;
+  document.getElementById('sc-tasks').textContent = done;
+  const cel = document.getElementById('celebrate');
+  if (pct === 100) cel.classList.add('show'); else cel.classList.remove('show');
+}
+
+function getDayStatus(di) {
+  const allDone = DAYS[di].tasks.every((_, ti) => taskState[`${di}-${ti}`]);
+  const anyDone = DAYS[di].tasks.some((_, ti) => taskState[`${di}-${ti}`]);
+  if (allDone) return 'done';
+  if (anyDone) return 'active';
+  return di === 0 ? 'active' : 'locked';
+}
+
+function getDayProgress(di) {
+  const total = DAYS[di].tasks.length;
+  const done = DAYS[di].tasks.filter((_, ti) => taskState[`${di}-${ti}`]).length;
+  return { total, done };
+}
+
+function buildRing(di) {
+  const { total, done } = getDayProgress(di);
+  const r = 10, circ = 2 * Math.PI * r;
+  const offset = circ - (done / total) * circ;
+  return `<svg class="mini-ring" viewBox="0 0 28 28">
+    <circle class="ring-track" cx="14" cy="14" r="${r}" stroke-dasharray="${circ}" />
+    <circle class="ring-fill" cx="14" cy="14" r="${r}"
+      stroke-dasharray="${circ}" stroke-dashoffset="${offset}"
+      transform="rotate(-90 14 14)" />
+  </svg>`;
+}
+
+function updateDayCard(di) {
+  const status = getDayStatus(di);
+  const { total, done } = getDayProgress(di);
+  const numEl = document.getElementById(`dn-${di}`);
+  numEl.className = `day-num dn-${status}`;
+
+  const ringEl = document.getElementById(`ring-${di}`);
+  const r = 10, circ = 2 * Math.PI * r;
+  const offset = circ - (done / total) * circ;
+  ringEl.querySelector('.ring-fill').setAttribute('stroke-dashoffset', offset.toFixed(2));
+
+  document.getElementById(`dp-${di}`).textContent = `${done}/${total} tasks`;
+}
+
+function toggleDay(di) {
+  const body = document.getElementById(`body-${di}`);
+  const chev = document.getElementById(`chev-${di}`);
+  const card = document.getElementById(`card-${di}`);
+  if (openDays.has(di)) {
+    openDays.delete(di);
+    body.classList.remove('open');
+    chev.classList.remove('open');
+    card.classList.remove('expanded');
+  } else {
+    openDays.add(di);
+    body.classList.add('open');
+    chev.classList.add('open');
+    card.classList.add('expanded');
+  }
+}
+
+function toggleTask(di, ti) {
+  const key = `${di}-${ti}`;
+  taskState[key] = !taskState[key];
+  saveState(taskState);
+  const cb = document.getElementById(`cb-${di}-${ti}`);
+  const tt = document.getElementById(`tt-${di}-${ti}`);
+  cb.classList.toggle('checked', taskState[key]);
+  tt.classList.toggle('done-text', taskState[key]);
+  updateDayCard(di);
+  updateProgress();
+}
+
+function resetAll() {
+  if (!confirm('Reset all progress? This cannot be undone.')) return;
+  taskState = {};
+  saveState(taskState);
+  render();
+}
+
+function render() {
+  const container = document.getElementById('days-container');
+  container.innerHTML = '';
+  let lastPhase = null;
+
+  DAYS.forEach((day, di) => {
+    if (day.phase && day.phase !== lastPhase) {
+      lastPhase = day.phase;
+      const sep = document.createElement('div');
+      sep.className = 'phase-sep';
+      sep.innerHTML = `<div class="phase-sep-line"></div><span class="phase-sep-label ${day.phaseClass}">${day.phase}</span><div class="phase-sep-line"></div>`;
+      container.appendChild(sep);
+    }
+
+    const status = getDayStatus(di);
+    const { total, done } = getDayProgress(di);
+    const r = 10, circ = 2 * Math.PI * r;
+    const offset = (circ - (done / total) * circ).toFixed(2);
+
+    const card = document.createElement('div');
+    card.className = 'day-card';
+    card.id = `card-${di}`;
+
+    card.innerHTML = `
+      <div class="day-header" onclick="toggleDay(${di})">
+        <div class="day-num-wrap">
+          <div class="day-num dn-${status}" id="dn-${di}">${di + 1}</div>
+        </div>
+        <div class="day-info">
+          <div class="day-title-row">
+            <span class="day-num-label">Day ${di + 1}</span>
+            <span class="day-title-text">${day.title}</span>
+          </div>
+          <div class="day-task-prog" id="dp-${di}">${done}/${total} tasks</div>
+        </div>
+        <div class="day-right">
+          <span class="phase-badge ${day.phaseTag}">${day.phaseLabel}</span>
+          <svg class="mini-ring" viewBox="0 0 28 28" id="ring-${di}">
+            <circle class="ring-track" cx="14" cy="14" r="${r}" stroke-dasharray="${circ.toFixed(2)}" />
+            <circle class="ring-fill" cx="14" cy="14" r="${r}"
+              stroke-dasharray="${circ.toFixed(2)}" stroke-dashoffset="${offset}"
+              transform="rotate(-90 14 14)" />
+          </svg>
+          <span class="chevron" id="chev-${di}">▶</span>
+        </div>
+      </div>
+      <div class="day-body" id="body-${di}">
+        <div class="body-inner">
+          <div class="goal-box">
+            <div class="goal-box-label">// goal</div>
+            <div class="goal-box-text">${day.goal}</div>
+          </div>
+          <div class="tasks-label">// tasks</div>
+          <div id="tasks-${di}"></div>
+          <div class="res-section">
+            <div class="res-label">// resources</div>
+            ${day.resources.map(r => `<a class="res-link" href="${r.url}" target="_blank" rel="noopener">${r.label}</a>`).join('')}
+          </div>
+        </div>
+      </div>
+    `;
+    container.appendChild(card);
+
+    const taskList = card.querySelector(`#tasks-${di}`);
+    day.tasks.forEach((task, ti) => {
+      const checked = !!taskState[`${di}-${ti}`];
+      const item = document.createElement('div');
+      item.className = 'task-item';
+      item.onclick = () => toggleTask(di, ti);
+      item.innerHTML = `
+        <div class="task-cb ${checked ? 'checked' : ''}" id="cb-${di}-${ti}"></div>
+        <span class="task-text ${checked ? 'done-text' : ''}" id="tt-${di}-${ti}">${task}</span>
+      `;
+      taskList.appendChild(item);
+    });
+
+    if (openDays.has(di)) {
+      card.querySelector(`#body-${di}`).classList.add('open');
+      card.querySelector(`#chev-${di}`).classList.add('open');
+      card.classList.add('expanded');
+    }
+  });
+
+  updateProgress();
+}
+
+render();
+</script>
+</body>
+</html>
